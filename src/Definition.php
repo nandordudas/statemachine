@@ -118,13 +118,11 @@ final readonly class Definition
         $this->transitions = $checked;
 
         $byEvent = [];
-        $names = [];
         foreach ($checked as $transition) {
             $byEvent[$transition->event][] = $transition;
-            $names[$transition->event] = true;
         }
         $this->byEvent = $byEvent;
-        $this->eventNames = array_map(strval(...), array_keys($names));
+        $this->eventNames = array_map(strval(...), array_keys($byEvent));
         $this->stateIndex = $index;
 
         // Grouped by source, then by event in definition order (so availableEvents() keeps that order).
