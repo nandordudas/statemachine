@@ -175,7 +175,7 @@ final class Machine implements StateMachine
         $from = $this->state;
 
         if (!$this->definition->hasEvent($event)) {
-            return [new Blocker(Blocker::UNKNOWN_EVENT, sprintf('Event "%s" is not defined.', $event), [
+            return [new Blocker(Blocker::UNKNOWN_EVENT, sprintf(UnknownEventException::MESSAGE, $event), [
                 'event' => $event,
             ])];
         }
@@ -183,7 +183,7 @@ final class Machine implements StateMachine
         if ($this->definition->transitionsFrom($from, $event) === []) {
             return [new Blocker(
                 Blocker::NOT_ALLOWED,
-                sprintf('Event "%s" cannot be handled in state "%s".', $event, $from),
+                sprintf(TransitionNotAllowedException::MESSAGE, $event, $from),
                 ['event' => $event, 'from' => $from],
             )];
         }

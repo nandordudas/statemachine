@@ -6,6 +6,7 @@ namespace Dudas\StateMachine;
 
 use Dudas\StateMachine\Exception\GuardRejectedException;
 use Dudas\StateMachine\Exception\StateMachineException;
+use Dudas\StateMachine\Exception\TransitionNotAllowedException;
 use Dudas\StateMachine\Exception\UnknownEventException;
 use Throwable;
 
@@ -62,7 +63,13 @@ final readonly class TransitionResult
             $this->failure === null => [],
             $this->failure instanceof GuardRejectedException => $this->failure->blockers(),
             $this->failure instanceof UnknownEventException => [
-                new Blocker(Blocker::UNKNOWN_EVENT, $this->failure->getMessage()),
+                new Blocker(Blocker::UNKNOWN_EVENT, $this->failure->getMessage(), ['event' => $this->failure->event]),
+            ],
+            $this->failure instanceof TransitionNotAllowedException => [
+                new Blocker(Blocker::NOT_ALLOWED, $this->failure->getMessage(), [
+                    'event' => $this->failure->event,
+                    'from' => $this->failure->from,
+                ]),
             ],
             default => [new Blocker(Blocker::NOT_ALLOWED, $this->failure->getMessage())],
         };

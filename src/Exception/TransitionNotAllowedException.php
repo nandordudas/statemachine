@@ -8,6 +8,8 @@ use LogicException;
 
 class TransitionNotAllowedException extends LogicException implements StateMachineException
 {
+    public const string MESSAGE = 'Event "%s" cannot be handled in state "%s".';
+
     final public function __construct(
         public readonly string $event,
         public readonly string $from,
@@ -18,6 +20,6 @@ class TransitionNotAllowedException extends LogicException implements StateMachi
 
     public static function fromState(string $event, string $from): static
     {
-        return new static($event, $from, sprintf('Event "%s" cannot be handled in state "%s".', $event, $from));
+        return new static($event, $from, sprintf(self::MESSAGE, $event, $from));
     }
 }

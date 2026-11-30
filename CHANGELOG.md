@@ -14,6 +14,8 @@ behaviour (hook order, exception types, concurrency semantics) is part of the AP
   factories gained parameters (history size, chain limit, metadata, blockers).
 - A self-loop (`from === to`) no longer writes to the store.
 - `AfterHookFailedException` runs every remaining hook and carries all failures.
+- `TransitionResult::blockers()` now carries the same `event`/`from` parameters as `Machine::blockers()`;
+  `UnknownEventException` constructor takes the event name and exposes it as `$event`.
 
 ### Added
 - Blockers (`Machine::blockers()`, `because()`, `Blocker`), transition metadata, `LockingStore` and

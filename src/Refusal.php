@@ -12,11 +12,11 @@ namespace Dudas\StateMachine;
  */
 final readonly class Refusal
 {
-    public const string UNKNOWN_EVENT = 'unknown-event';
+    public const string UNKNOWN_EVENT = Blocker::UNKNOWN_EVENT;
 
-    public const string NOT_ALLOWED = 'not-allowed';
+    public const string NOT_ALLOWED = Blocker::NOT_ALLOWED;
 
-    public const string GUARD_REJECTED = 'guard-rejected';
+    public const string GUARD_REJECTED = Blocker::GUARD_REJECTED;
 
     /**
      * @param self::UNKNOWN_EVENT|self::NOT_ALLOWED|self::GUARD_REJECTED $reason

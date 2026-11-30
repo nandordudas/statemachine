@@ -44,6 +44,16 @@ final class BlockersTest extends TestCase
         self::assertSame([], $machine->blockers('APPROVE', ['role' => 'approver']));
     }
 
+    public function testResultAndMachineReportTheSameBlockersForARefusedEvent(): void
+    {
+        $machine = $this->approval(on('APPROVE', 'review', 'published'));
+        $machine->send('APPROVE');
+
+        foreach (['NOPE', 'APPROVE'] as $event) {
+            self::assertEquals($machine->blockers($event), $machine->tryTransition($event)->blockers());
+        }
+    }
+
     public function testBecauseExplainsAGuard(): void
     {
         $machine = $this->approval(on('APPROVE', 'review', 'published', guard: because(
