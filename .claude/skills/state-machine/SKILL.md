@@ -53,11 +53,14 @@ enums). Prefer `tryTransition()` over `can()` + `send()` (racy); `sendAll()` sen
 - Guards: pure and cheap. Combine with `allOf`, `anyOf`, `not`, `payloadIs`, `payloadsEqual`, or a named `Guard` class
   when the rule is reused (see `examples/Document/ApproverGuard.php`).
 - When users need to know *why* they can't do something, explain the guards: `because($guard, 'message', code: '...')`
-  or an `ExplainingGuard` class, then show `$machine->blockers($event, $payload)`. Put labels in transition `meta`.
+  or an `ExplainingGuard` class, then show `$machine->blockers($event, $payload)` (or `$result->blockers()` from `tryTransition()`: same reasons, same parameters). Put labels in transition `meta`.
 - Side effects go in hooks. `before`/`onExit` can veto; `onEnter`/`after` run after the write and failures are wrapped
   in `AfterHookFailedException` (no rollback).
 - Never call `send()` inside guards or `before`/`onExit` (`ConcurrentTransitionException`); from `onEnter`/`after` it is
   queued and applied once the current transition has finished (cycles stop at `maxChainedEvents`).
 - Side effects that must not happen when the transition fails belong in `onEnter`/`after`, not in `before`/`onExit`.
 - Check structure with `$definition->unreachableStates()`.
+- Build the diagram (`toMermaid()`/`toDot()`) and review it with the user before wiring stores and hooks.
+- Delegate: the `state-machine-modeler` agent drafts the enums and definition, `state-machine-reviewer` checks a change
+  against `AGENTS.md`.
 - Worked examples: `examples/Payment`, `examples/Document`, `examples/OrderStatus`.
