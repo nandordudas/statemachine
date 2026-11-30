@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Dudas\StateMachine;
 
 use BackedEnum;
+use Closure;
 use Dudas\StateMachine\Contracts\AtomicStateStore;
 use Dudas\StateMachine\Contracts\StateMachine;
 use Dudas\StateMachine\Contracts\StateStore;
@@ -187,16 +188,7 @@ final class Machine implements StateMachine
             )];
         }
 
-        $caller = self::caller();
-        $this->evaluating[$caller] = ($this->evaluating[$caller] ?? 0) + 1;
-
-        try {
-            return $this->guardBlockers($event, $from, $payload);
-        } finally {
-            if (--$this->evaluating[$caller] === 0) {
-                unset($this->evaluating[$caller]);
-            }
-        }
+        return $this->whileEvaluating(fn(): array => $this->guardBlockers($event, $from, $payload));
     }
 
     #[\Override]
@@ -348,18 +340,10 @@ final class Machine implements StateMachine
 
         $failures = [];
 
-        foreach ($this->definition->enterHooksFor($context->to) as $hook) {
+        foreach ([...$this->definition->enterHooksFor($context->to), ...$transition->after] as $hook) {
             try {
                 $hook->handle($context);
             } catch (Exception $e) { // Errors are bugs, not hook failures: let them propagate
-                $failures[] = $e;
-            }
-        }
-
-        foreach ($transition->after as $hook) {
-            try {
-                $hook->handle($context);
-            } catch (Exception $e) {
                 $failures[] = $e;
             }
         }
@@ -486,11 +470,23 @@ final class Machine implements StateMachine
      */
     private function select(string $event, string $from, array $payload): ?Transition
     {
+        return $this->whileEvaluating(fn(): ?Transition => $this->firstPermitted($event, $from, $payload));
+    }
+
+    /**
+     * Runs guard evaluation, marking the calling fiber as "evaluating" so a guard that sends is detected.
+     *
+     * @template R
+     * @param Closure(): R $evaluate
+     * @return R
+     */
+    private function whileEvaluating(Closure $evaluate): mixed
+    {
         $caller = self::caller();
         $this->evaluating[$caller] = ($this->evaluating[$caller] ?? 0) + 1;
 
         try {
-            return $this->firstPermitted($event, $from, $payload);
+            return $evaluate();
         } finally {
             if (--$this->evaluating[$caller] === 0) {
                 unset($this->evaluating[$caller]);
