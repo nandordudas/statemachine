@@ -62,11 +62,7 @@ final class DefinitionBuilder
      */
     public function onEnter(string|BackedEnum $state, Hook|callable ...$hooks): self
     {
-        foreach ($hooks as $hook) {
-            $this->onEnter[Name::of($state)][] = ClosureHook::wrap($hook);
-        }
-
-        return $this;
+        return $this->addHooks($this->onEnter, $state, $hooks);
     }
 
     /**
@@ -76,8 +72,17 @@ final class DefinitionBuilder
      */
     public function onExit(string|BackedEnum $state, Hook|callable ...$hooks): self
     {
+        return $this->addHooks($this->onExit, $state, $hooks);
+    }
+
+    /**
+     * @param array<string, list<Hook>> $target
+     * @param array<array-key, Hook|callable> $hooks
+     */
+    private function addHooks(array &$target, string|BackedEnum $state, array $hooks): self
+    {
         foreach ($hooks as $hook) {
-            $this->onExit[Name::of($state)][] = ClosureHook::wrap($hook);
+            $target[Name::of($state)][] = ClosureHook::wrap($hook);
         }
 
         return $this;
