@@ -181,11 +181,10 @@ final class Machine implements StateMachine
         }
 
         if ($this->definition->transitionsFrom($from, $event) === []) {
-            return [new Blocker(
-                Blocker::NOT_ALLOWED,
-                sprintf(TransitionNotAllowedException::MESSAGE, $event, $from),
-                ['event' => $event, 'from' => $from],
-            )];
+            return [new Blocker(Blocker::NOT_ALLOWED, sprintf(TransitionNotAllowedException::MESSAGE, $event, $from), [
+                'event' => $event,
+                'from' => $from,
+            ])];
         }
 
         return $this->whileEvaluating(fn(): array => $this->guardBlockers($event, $from, $payload));
